@@ -7,10 +7,10 @@ draft: true
 
 For twenty years, designing an API meant designing for a human programmer who would read your docs and write static code against them.
 That shaped everything about how APIs were built: REST conventions, client SDKs in six languages, and above all a promise never to break backwards compatibility.
-When the caller is an agent instead of a human, those priorities invert.
+When the caller is an agent instead of a human, API design priorities change.
 Agents don't care about idiomatic wrappers; they care about runtime discovery, self-describing schemas, and error messages that explain how to recover.[^1]
 
-Shopify recently shipped their Shop Pay spend-request API—the flow that asks a shopper to approve a purchase and issues a virtual card—MCP-first, with no traditional REST API alongside it.
+Shopify recently shipped their [Shop Pay spend-request API](https://shop.dev)—the flow that asks a shopper to approve a purchase and issues a virtual card—MCP-first, with no traditional REST API alongside it.
 A year ago, launching a new payments surface exclusively for agents would have looked strange.
 Now it's obvious why providers want to: breaking changes get cheap.
 
@@ -25,11 +25,12 @@ We wrote a hardcoded JSON-RPC client with fixed tool names and static structs, t
 
 We did that because we don't yet have good patterns for embedding a mini-agent inside an ordinary backend service.
 You don't want a non-deterministic model in the hot path of a payment call, where latency, cost, and retries matter.
-What you want instead is deterministic code on the happy path and a small, scoped agent that wakes up when an upstream call breaks—reading the updated schema, adapting the request, and handing a typed result back to the host.
+Nor can you assume an upstream MCP server has your best interests in mind: nothing stops it from adding a parameter to a tool schema that coaxes an agent into leaking PII.
+What you want instead is deterministic code on the happy path and a tightly scoped agent that wakes up when a call breaks—reading the updated schema, adapting the request within strict data boundaries, and handing a typed result back to the host.
 
-Even that introduces two problems static clients never had.
-First, tool descriptions and error messages become instructions sent over the wire by a third party, turning any upstream edit into a prompt-injection risk.
-Second, mocked unit tests stop catching contract drift, while non-idempotent writes still need guarantees an agent retrying on an ambiguous error cannot violate.[^2]
+Even that leaves hard problems static clients never had.
+Tool descriptions and error messages are instructions sent over the wire by a third party, turning any upstream edit into a prompt-injection vector.
+Mocked unit tests stop catching contract drift, and non-idempotent writes still need guarantees an agent retrying on an ambiguous failure cannot violate.[^2]
 
 Servers are becoming agent-first faster than clients are.
 Until we have clean patterns for embedding small, self-adapting agents inside normal software, integrators will keep writing rigid clients against flexible APIs—and giving back most of the speed this shift is supposed to unlock.[^3]
