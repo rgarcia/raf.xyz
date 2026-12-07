@@ -2,7 +2,7 @@
 title: "APIs are dead; long live APIs"
 description: "Designing APIs for humans is dying. Designing APIs for agents is just getting started."
 date: "Dec 7 2026"
-draft: true
+draft: false
 ---
 
 For twenty years, designing an API meant designing for a human programmer who would read your docs and write static code against them.

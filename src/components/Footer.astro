@@ -13,10 +13,21 @@ import BackToTop from "@components/BackToTop.astro";
     </div>
     <div class="flex justify-center items-center">
       <div>
-        &copy; {new Date().getFullYear()}
+        &copy; <span id="copyright-year">{new Date().getFullYear()}</span>
         {`|`}
         {SITE.NAME}
       </div>
     </div>
   </Container>
 </footer>
+
+<script>
+  function updateCopyrightYear() {
+    const el = document.getElementById("copyright-year");
+    if (el) {
+      el.textContent = String(new Date().getFullYear());
+    }
+  }
+
+  document.addEventListener("astro:page-load", updateCopyrightYear);
+</script>
